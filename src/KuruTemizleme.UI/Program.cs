@@ -1,16 +1,40 @@
-namespace KuruTemizleme.UI;
+using System.Globalization;
+using DevExpress.LookAndFeel;
+using DevExpress.XtraEditors;
+using KuruTemizleme.UI.Formlar;
+using KuruTemizleme.UI.Ortak;
 
-static class Program
+namespace KuruTemizleme.UI
 {
-    /// <summary>
-    ///  The main entry point for the application.
-    /// </summary>
-    [STAThread]
-    static void Main()
+    internal static class Program
     {
-        // To customize application configuration such as set high DPI settings or default font,
-        // see https://aka.ms/applicationconfiguration.
-        ApplicationConfiguration.Initialize();
-        Application.Run(new Form1());
-    }    
+        [STAThread]
+        static void Main()
+        {
+            // Tarih ve para birimi (₺) Türkçe gösterilsin
+            var tr = new CultureInfo("tr-TR");
+            CultureInfo.DefaultThreadCurrentCulture = tr;
+            CultureInfo.DefaultThreadCurrentUICulture = tr;
+            Thread.CurrentThread.CurrentCulture = tr;
+            Thread.CurrentThread.CurrentUICulture = tr;
+
+            ApplicationConfiguration.Initialize();
+
+            // DevExpress görünüm ayarları
+            WindowsFormsSettings.DefaultFont = new Font("Segoe UI", 10f);
+            UserLookAndFeel.Default.SetSkinStyle(SkinStyle.WXI);
+
+            // Yakalanmamış hatalar uygulamayı çökertmesin, kullanıcıya gösterilsin
+            Application.SetUnhandledExceptionMode(UnhandledExceptionMode.CatchException);
+            Application.ThreadException += (_, e) => Ui.HataGoster(e.Exception);
+
+            using (var giris = new GirisFormu())
+            {
+                if (giris.ShowDialog() != DialogResult.OK)
+                    return;
+            }
+
+            Application.Run(new AnaForm());
+        }
+    }
 }

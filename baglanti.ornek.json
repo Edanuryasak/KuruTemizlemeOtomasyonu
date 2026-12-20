@@ -1,5 +1,9 @@
 {
   "ConnectionStrings": {
     "KuruTemizlemeDb": "Host=localhost;Port=5432;Database=KuruTemizlemeDb;Username=postgres;Password=SIFRENIZ"
+  },
+  "YapayZeka": {
+    "GeminiApiKey": "BURAYA_GEMINI_API_ANAHTARI",
+    "Model": "gemini-3.8-flash"
   }
 }

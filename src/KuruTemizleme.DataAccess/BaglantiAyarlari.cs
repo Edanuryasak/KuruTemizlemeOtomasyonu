@@ -3,43 +3,66 @@ using System.Text.Json;
 namespace KuruTemizleme.DataAccess
 {
     /// <summary>
-    /// Veritabanı bağlantı cümlesini kodun içine yazmak yerine dışarıdaki "baglanti.json" dosyasından okur.
-    /// Bu dosya .gitignore ile GitHub'a yüklenmez (şifre içerdiği için).
+    /// Gizli ayarları (veritabanı şifresi, yapay zeka API anahtarı) kodun içine yazmak yerine
+    /// dışarıdaki "baglanti.json" dosyasından okur. Bu dosya .gitignore ile GitHub'a yüklenmez.
     /// </summary>
     public static class BaglantiAyarlari
     {
         private const string DosyaAdi = "baglanti.json";
         private const string OrtamDegiskeni = "KURUTEMIZLEME_DB";
 
-        private static string? _onbellek;
+        private static readonly object Kilit = new();
+        private static JsonDocument? _belge;
+        private static bool _arandi;
 
         public static string BaglantiCumlesi()
         {
-            if (_onbellek != null)
-                return _onbellek;
-
-            // 1) Ortam değişkeni varsa onu kullan
             var ortam = Environment.GetEnvironmentVariable(OrtamDegiskeni);
             if (!string.IsNullOrWhiteSpace(ortam))
-                return _onbellek = ortam;
+                return ortam;
 
-            // 2) Uygulama klasöründen başlayarak üst klasörlerde baglanti.json ara
-            var dosya = DosyayiBul(AppContext.BaseDirectory) ?? DosyayiBul(Directory.GetCurrentDirectory());
-            if (dosya == null)
+            if (Belge() == null)
                 throw new FileNotFoundException(
                     $"'{DosyaAdi}' bulunamadı. Repo kök klasöründeki 'baglanti.ornek.json' dosyasını " +
                     $"'{DosyaAdi}' adıyla kopyalayıp şifrenizi yazın.");
 
-            using var json = JsonDocument.Parse(File.ReadAllText(dosya));
-            var cumle = json.RootElement
-                .GetProperty("ConnectionStrings")
-                .GetProperty("KuruTemizlemeDb")
-                .GetString();
-
+            var cumle = Oku("ConnectionStrings", "KuruTemizlemeDb");
             if (string.IsNullOrWhiteSpace(cumle))
                 throw new InvalidOperationException($"'{DosyaAdi}' içinde KuruTemizlemeDb bağlantı cümlesi boş.");
 
-            return _onbellek = cumle;
+            return cumle;
+        }
+
+        /// <summary>baglanti.json içinden { "bolum": { "anahtar": "deger" } } değerini okur; yoksa null döner.</summary>
+        public static string? Oku(string bolum, string anahtar)
+        {
+            var belge = Belge();
+            if (belge == null)
+                return null;
+
+            if (belge.RootElement.TryGetProperty(bolum, out var b) &&
+                b.ValueKind == JsonValueKind.Object &&
+                b.TryGetProperty(anahtar, out var d) &&
+                d.ValueKind == JsonValueKind.String)
+            {
+                return d.GetString();
+            }
+            return null;
+        }
+
+        private static JsonDocument? Belge()
+        {
+            lock (Kilit)
+            {
+                if (_arandi)
+                    return _belge;
+
+                _arandi = true;
+                var dosya = DosyayiBul(AppContext.BaseDirectory) ?? DosyayiBul(Directory.GetCurrentDirectory());
+                if (dosya != null)
+                    _belge = JsonDocument.Parse(File.ReadAllText(dosya));
+                return _belge;
+            }
         }
 
         private static string? DosyayiBul(string baslangic)
