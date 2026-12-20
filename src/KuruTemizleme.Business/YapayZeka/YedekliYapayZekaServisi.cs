@@ -36,7 +36,7 @@ namespace KuruTemizleme.Business.YapayZeka
             try
             {
                 SonHata = null;
-                return await islem(_asil);
+                try { return await islem(_asil); } catch (YapayZekaException) { await Task.Delay(1500); return await islem(_asil); }
             }
             catch (YapayZekaException ex)
             {

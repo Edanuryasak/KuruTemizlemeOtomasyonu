@@ -48,7 +48,7 @@ namespace KuruTemizleme.Business.YapayZeka
                 (string.IsNullOrWhiteSpace(isletmeBaglami) ? "" : $"\nGüncel işletme verileri: {isletmeBaglami}"),
                 soru);
 
-        private async Task<string> SorAsync(string sistemTalimati, string kullaniciMetni)
+        private async Task<string> SorAsync(string sistemTalimati, string kullaniciMetni) { try { return await SorModelAsync(_model, sistemTalimati, kullaniciMetni); } catch (YapayZekaException ex) when (ex.Message.Contains(" 503 ") || ex.Message.Contains(" 429 ")) { return await SorModelAsync("gemini-3.5-flash-lite", sistemTalimati, kullaniciMetni); } } private async Task<string> SorModelAsync(string model, string sistemTalimati, string kullaniciMetni)
         {
             var govde = new
             {
@@ -56,7 +56,7 @@ namespace KuruTemizleme.Business.YapayZeka
                 contents = new[] { new { role = "user", parts = new[] { new { text = kullaniciMetni } } } }
             };
 
-            using var istek = new HttpRequestMessage(HttpMethod.Post, string.Format(Uc, _model));
+            using var istek = new HttpRequestMessage(HttpMethod.Post, string.Format(Uc, model));
             istek.Headers.Add("x-goog-api-key", _apiAnahtari);
             istek.Content = JsonContent.Create(govde);
 

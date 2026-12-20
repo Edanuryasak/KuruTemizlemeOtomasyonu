@@ -161,7 +161,7 @@ namespace KuruTemizleme.UI.Formlar
             {
                 await Ui.CalistirAsync(async () =>
                 {
-                    _oneri.Text = await _yz.LekeOnerisiAsync(_kiyafet.Text, _hizmet.Text, _leke.Text);
+                    var yanit = await _yz.LekeOnerisiAsync(_kiyafet.Text, _hizmet.Text, _leke.Text); if (_yz is YedekliYapayZekaServisi y && y.SonHata != null) yanit += "\n\n(Neden: " + y.SonHata + ")"; _oneri.Text = yanit.Replace("\r\n", "\n").Replace("\n", Environment.NewLine);
                 });
             }
             finally
