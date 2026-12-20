@@ -1,0 +1,5 @@
+{
+  "ConnectionStrings": {
+    "KuruTemizlemeDb": "Host=localhost;Port=5432;Database=KuruTemizlemeDb;Username=postgres;Password=SIFRENIZ"
+  }
+}
