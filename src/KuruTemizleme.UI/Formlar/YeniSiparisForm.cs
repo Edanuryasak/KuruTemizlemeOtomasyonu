@@ -92,7 +92,7 @@ namespace KuruTemizleme.UI.Formlar
             // --- Alt: kalem listesi + toplam
             (_grid, _view) = Ui.GridOlustur(aramaPaneli: false);
             _grid.DataSource = _kalemler;
-            _view.PopulateColumns();
+            foreach (var (alan, baslik) in new[] { ("Kiyafet", "K\u0131yafet"), ("Hizmet", "Hizmet"), ("Adet", "Adet"), ("BirimFiyat", "Birim Fiyat"), ("Tutar", "Tutar"), ("LekeNotu", "Leke / Not") }) _view.Columns.AddVisible(alan, baslik);
             foreach (var alan in new[] { "BirimFiyat", "Tutar" })
             {
                 _view.Columns[alan].DisplayFormat.FormatType = DevExpress.Utils.FormatType.Numeric;
