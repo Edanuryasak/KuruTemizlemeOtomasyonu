@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/KuruTemizleme.Business/KuruTemizleme.Business.csproj" />
+    <Project Path="src/KuruTemizleme.DataAccess/KuruTemizleme.DataAccess.csproj" />
+    <Project Path="src/KuruTemizleme.Entities/KuruTemizleme.Entities.csproj" />
+    <Project Path="src/KuruTemizleme.UI/KuruTemizleme.UI.csproj" />
+  </Folder>
+</Solution>
